@@ -5,3 +5,4 @@
 .pytest_cache
 node_modules
 PS.png
+.neon

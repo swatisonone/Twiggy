@@ -13,6 +13,7 @@
     "mcp:check": "tsx scripts/mcp-check.ts",
     "cases:direct": "tsx --env-file=.env scripts/cases-direct.ts",
     "cases:agent": "tsx scripts/cases-agent.ts",
+    "memory:check": "tsx --env-file=.env scripts/memory-check.ts",
     "demo:users": "tsx scripts/demo-users.ts"
   },
   "dependencies": {

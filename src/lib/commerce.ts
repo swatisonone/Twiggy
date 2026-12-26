@@ -571,6 +571,64 @@ export async function cancelOrder(user: User, orderId: string) {
   return loadOrder(user, order.order_id);
 }
 
+// --- Preference memory ------------------------------------------------------
+
+const PREFERENCE_DAYS = 30;
+
+/**
+ * What the user has been ordering in the last 30 days, worked out from their own orders.
+ * It is computed when asked rather than saved as a second copy, so it is never out of date:
+ * a new order, a cancelled order or a day passing all show up on the next read.
+ * Dishes the user may no longer eat (their profile changed) and cancelled orders are left out.
+ */
+export async function getPreferences(user: User) {
+  const rows = await q<DishRow & { quantity: number; times: number; r_name: string; cuisine: string; r_open: boolean }>(
+    `SELECT d.*, r.name AS r_name, r.cuisine, r.is_open AS r_open,
+            SUM(oi.quantity)::int AS quantity, COUNT(DISTINCT o.id)::int AS times
+     FROM orders o
+     JOIN order_items oi ON oi.order_id = o.id
+     JOIN dishes d ON d.id = oi.dish_id
+     JOIN restaurants r ON r.id = d.restaurant_id
+     WHERE o.user_id = $1 AND o.cancelled_at IS NULL AND o.placed_at > now() - make_interval(days => $2)
+     GROUP BY d.id, r.id
+     ORDER BY times DESC, quantity DESC, MAX(o.placed_at) DESC`,
+    [user.id, PREFERENCE_DAYS],
+  );
+  const [totals] = await q<{ orders: number; avg_total: number | null }>(
+    `SELECT COUNT(*)::int AS orders, ROUND(AVG(total))::int AS avg_total FROM orders
+     WHERE user_id = $1 AND cancelled_at IS NULL AND placed_at > now() - make_interval(days => $2)`,
+    [user.id, PREFERENCE_DAYS],
+  );
+  const eaten = rows.filter((d) => whyBlocked(user, d) === null);
+
+  /** Adds up a number per key and returns the keys, biggest first. */
+  const rank = (key: (d: (typeof eaten)[number]) => string) => {
+    const sums = new Map<string, number>();
+    for (const d of eaten) sums.set(key(d), (sums.get(key(d)) ?? 0) + d.times);
+    return [...sums.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const portions = eaten.reduce((n, d) => n + d.quantity, 0);
+
+  return {
+    days: PREFERENCE_DAYS,
+    order_count: totals.orders,
+    average_order_total: totals.avg_total,
+    average_spice_level: portions ? Math.round((eaten.reduce((n, d) => n + d.spice_level * d.quantity, 0) / portions) * 10) / 10 : null,
+    favourite_dishes: eaten.slice(0, 3).map((d) => ({
+      dish_id: d.id,
+      name: d.name,
+      restaurant_id: d.restaurant_id,
+      restaurant: d.r_name,
+      restaurant_is_open: d.r_open,
+      price: d.price,
+      times_ordered: d.times,
+    })),
+    favourite_restaurants: rank((d) => d.r_name).slice(0, 2).map(([name, orders]) => ({ name, orders })),
+    favourite_cuisines: rank((d) => d.cuisine).slice(0, 2).map(([cuisine, orders]) => ({ cuisine, orders })),
+  };
+}
+export type Preferences = Awaited<ReturnType<typeof getPreferences>>;
+
 /** Past orders, newest first. Used for "your usual". */
 export async function listOrders(user: User, limit = 5) {
   const rows = await q<{ id: string }>("SELECT id FROM orders WHERE user_id = $1 ORDER BY placed_at DESC LIMIT $2", [

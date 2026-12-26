@@ -116,6 +116,19 @@ What is not left to the model: whether a dish is allowed, whether a restaurant i
 - Order status is computed from the clock each time it is read: PLACED, ACCEPTED after 1 minute, PREPARING after 2, OUT_FOR_DELIVERY after prep, DELIVERED after travel. `SIM_SPEED` (default 10) speeds the clock up for demos. There is no background job, so nothing can stall, and it works on serverless hosting.
 - Live tracking in the chat uses Server-Sent Events (`/api/orders/:id/events`), which pushes a message whenever the status changes.
 
+## Preference memory
+
+Genie remembers what a user has been ordering. `getPreferences` (`src/lib/commerce.ts`) reads the user's orders from the last 30 days and returns their most ordered dishes, favourite restaurants and cuisines, usual spice level and usual spend. Cancelled orders are ignored, and so are dishes the user may no longer eat.
+
+- **Computed, not stored.** The summary is one query over `orders` and `order_items` each time it is needed. A saved copy would need updating on every order, every cancellation and every midnight (as orders fall out of the 30-day window), and could disagree with the orders it came from. With an index on `orders(user_id, placed_at)` the query is cheap.
+- **Where it is used.** Genie gets it as a section of the system prompt, read once per message. Other assistants get the same data from the `get_preferences` MCP tool.
+- **It is a hint, not a rule.** The prompt tells Genie it never overrides the current request. The safety rules do not depend on it: a remembered dish still goes through `add_to_cart`, which checks diet, allergens and whether the restaurant is open.
+
+## Option cards and voice
+
+- **Option cards.** When Genie offers dishes to choose between it calls `show_options` with dish ids only. The server looks up name, price and delivery time (`dishOptions`), so a card cannot show an invented price. This is the one Genie tool that is not an MCP tool, because it only draws UI.
+- **Voice.** The chat page uses the browser's speech recognition and speech synthesis. A spoken message goes through the same `send()` as a typed one, so the preview and confirmation rules are unchanged.
+
 ## Trade-offs
 
 | Decision | Why | Cost |

@@ -141,7 +141,7 @@ All routes except sign-up, login, guest and the eval token need the session cook
 | **M6** Evals | Script done, see [Evals](#evals) | `scripts/eval.ts` |
 | **G1** Streaming replies with a tool-call trace | Done. The trace is folded behind the "n tool calls" line under each reply; click to open it | `src/components/Chat.tsx` |
 | Clickable option cards | Done. When Genie offers dishes to choose between, each is a card with its price; the price comes from the database through the Genie-only `show_options` tool | `src/agent/genie.ts`, `dishOptions` in `src/lib/commerce.ts` |
-| **G2** Preference memory from past orders | Partial: Genie can read past orders with `list_orders` | `src/mcp/server.ts` |
+| **G2** Preference memory from past orders | Done. A 30-day summary (most ordered dishes, favourite restaurants and cuisines, usual spice and spend) is worked out from the user's orders, given to Genie on every message and served to other assistants as `get_preferences`. "The usual, please" previews the most ordered dish; a vague request is answered with "your usual … ?". Checked by `npm run memory:check` | `getPreferences` in `src/lib/commerce.ts`, `src/agent/prompt.ts` |
 | **G3** Live order tracking in the chat | Done (SSE) | `src/app/api/orders/[id]/events` |
 | Bonus: Hinglish | Partial: Genie replies in the language the user writes in | `src/agent/prompt.ts` |
 | Bonus: voice ordering (speech in and out) | Done with the browser's speech recognition and speech synthesis: click the mic, speak, Genie reads its reply and listens again. Chrome, Edge and Safari; the buttons are hidden where the browser has no speech recognition | `src/components/Chat.tsx` |

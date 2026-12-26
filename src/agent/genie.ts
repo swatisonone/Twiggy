@@ -10,7 +10,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { User } from "@/lib/auth";
-import { dishOptions } from "@/lib/commerce";
+import { dishOptions, getPreferences } from "@/lib/commerce";
 import { q } from "@/lib/db";
 import { buildMcpServer } from "@/mcp/server";
 import { systemPrompt } from "./prompt";
@@ -117,6 +117,8 @@ export async function* runTurn(user: User, conversationId: string | null, userTe
   messages.push({ role: "user", content: userText });
 
   const { mcp, tools } = await connectTools(user);
+  // Preference memory: read once per message, so every model call in this turn sees the same text.
+  const system = systemPrompt(user, await getPreferences(user));
 
   // The turn gate ("wait for yes", in code). A confirmation id created during this turn
   // has not been seen by the user yet, so place_order may not use it in this same turn.
@@ -129,7 +131,7 @@ export async function* runTurn(user: User, conversationId: string | null, userTe
       const stream = anthropic().beta.messages.stream({
         model: MODEL,
         max_tokens: 16000,
-        system: systemPrompt(user),
+        system,
         tools,
         messages,
         output_config: { effort: EFFORT },

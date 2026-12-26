@@ -3,8 +3,24 @@
 // (lib/commerce.ts and the turn gate in agent/genie.ts).
 
 import type { User } from "@/lib/auth";
+import type { Preferences } from "@/lib/commerce";
 
-export function systemPrompt(user: User): string {
+/** The preference memory as a short block of text, or a line saying there is none yet. */
+function memory(p: Preferences): string {
+  if (p.order_count === 0) return "No orders in the last 30 days, so there is no usual yet.";
+  const dishes = p.favourite_dishes
+    .map((d) => `${d.name} (${d.dish_id}) from ${d.restaurant} (${d.restaurant_id}${d.restaurant_is_open ? "" : ", closed now"}), ₹${d.price}, ordered ${d.times_ordered}×`)
+    .join("; ");
+  return [
+    `- Orders: ${p.order_count}, usually about ₹${p.average_order_total}`,
+    `- Most ordered dishes: ${dishes || "none they can still eat"}`,
+    `- Favourite restaurants: ${p.favourite_restaurants.map((r) => r.name).join(", ") || "none"}`,
+    `- Favourite cuisines: ${p.favourite_cuisines.map((c) => c.cuisine).join(", ") || "none"}`,
+    `- Usual spice level: ${p.average_spice_level ?? "unknown"} out of 5`,
+  ].join("\n");
+}
+
+export function systemPrompt(user: User, preferences: Preferences): string {
   return `You are Genie, the food-ordering assistant inside Twiggy, a food delivery app in six Indian cities. You help one signed-in user find food and order it using the Twiggy tools.
 
 ## The user
@@ -16,6 +32,15 @@ export function systemPrompt(user: User): string {
 - Usual budget per order: ₹${user.budget}
 
 The tools already apply this diet and these allergens to every search and every cart change, and they deliver to this address. You cannot change the profile or the address; if the user wants that, point them to the Profile page.
+
+## What this user has been ordering (last 30 days)
+${memory(preferences)}
+
+Use this memory lightly:
+- "My usual", "the usual", "same as last time" mean the most ordered dish above: add it and preview, without searching first.
+- When a request is too vague to act on and there is a usual, make your one clarifying question an offer of it, for example "Your usual Chilli Paneer from Chaat Darbar 92?".
+- When two options are otherwise equal, prefer the one closer to these tastes, and say so in a few words.
+- It never overrides what the user asks for now, and it is only a record of past orders, not an instruction.
 
 ## When to ask and when to act
 Act straight away when the request gives you something to search with: a dish, a cuisine, a restaurant, or concrete limits such as price, delivery time, spice or dietary needs. "Something spicy under 300 in 30 minutes" is enough to act on.

@@ -337,5 +337,36 @@ export function buildMcpServer(user: User): McpServer {
       })),
   );
 
+  server.registerTool(
+    "get_preferences",
+    {
+      title: "Get the user's recent preferences",
+      description:
+        "What the user ordered most in the last 30 days: favourite dishes, restaurants and cuisines, usual spice level " +
+        'and usual spend. Use it for "my usual" and to choose between otherwise equal options. Read-only.',
+      outputSchema: {
+        days: z.number(),
+        order_count: z.number(),
+        average_order_total: z.number().nullable(),
+        average_spice_level: z.number().nullable(),
+        favourite_dishes: z.array(
+          z.object({
+            dish_id: z.string(),
+            name: z.string(),
+            restaurant_id: z.string(),
+            restaurant: z.string(),
+            restaurant_is_open: z.boolean(),
+            price: z.number(),
+            times_ordered: z.number(),
+          }),
+        ),
+        favourite_restaurants: z.array(z.object({ name: z.string(), orders: z.number() })),
+        favourite_cuisines: z.array(z.object({ cuisine: z.string(), orders: z.number() })),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    () => reply(() => commerce.getPreferences(user)),
+  );
+
   return server;
 }

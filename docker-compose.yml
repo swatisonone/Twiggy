@@ -1,15 +1,9 @@
+# Local setup:  docker compose up --build   ->  http://localhost:3000
+# Secrets (ANTHROPIC_API_KEY, DATABASE_URL) come from .env at run time.
+# They are never copied into the image. The database is Neon, same as the live site.
 services:
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: twiggy
-      POSTGRES_PASSWORD: twiggy
-      POSTGRES_DB: twiggy
-    ports: ["127.0.0.1:5433:5432"]
-    volumes: ["pgdata:/var/lib/postgresql/data"]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U twiggy"]
-      interval: 1s
-      retries: 30
-volumes:
-  pgdata:
+  app:
+    build: .
+    env_file: .env
+    ports:
+      - "3000:3000"

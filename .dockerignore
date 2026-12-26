@@ -1,8 +1,8 @@
-.git
-.venv
+# Keep secrets and local junk out of the Docker build context, so they can never end up in an image layer.
 .env
-**/__pycache__
-.pytest_cache
+.env.*
+!.env.example
+.git
 node_modules
-PS.png
-.neon
+.next
+*.log

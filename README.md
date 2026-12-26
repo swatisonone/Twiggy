@@ -8,7 +8,7 @@ Twiggy Genie has three parts in one app:
 2. **Twiggy MCP server** at `/mcp` (Streamable HTTP, one bearer token per user), so Claude Desktop, Cursor or any MCP client can order food.
 3. **Genie**, Twiggy's own chat agent, using the same MCP tools, with streaming replies, a visible tool-call trace, a live cart and live order tracking.
 
-- **Live app:** _add the deployed URL here_
+- **Live app:** https://twiggy-genie-black-three.vercel.app (deployed on Vercel; MCP endpoint at `/mcp`)
 - **Design and trade-offs:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Problem statement:** [project.md](project.md)
 
@@ -60,7 +60,7 @@ Or click **Try it now as a guest** on the login page for a private throwaway acc
 The contract used by the automated tests:
 
 ```bash
-curl -X POST https://YOUR-APP/api/eval/token \
+curl -X POST https://twiggy-genie-black-three.vercel.app/api/eval/token \
   -H "content-type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # -> {"token": "twg_..."}
@@ -72,7 +72,7 @@ Other ways to get a token: `POST /api/auth/login` returns one, and the **Profile
 
 ## Connecting an MCP client
 
-- **Endpoint:** `https://YOUR-APP/mcp` (Streamable HTTP)
+- **Endpoint:** `https://twiggy-genie-black-three.vercel.app/mcp` (Streamable HTTP)
 - **Auth:** `Authorization: Bearer <token>`
 
 Claude Desktop, Cursor and other clients that read an `mcpServers` config:
@@ -82,7 +82,7 @@ Claude Desktop, Cursor and other clients that read an `mcpServers` config:
   "mcpServers": {
     "twiggy": {
       "type": "http",
-      "url": "https://YOUR-APP/mcp",
+      "url": "https://twiggy-genie-black-three.vercel.app/mcp",
       "headers": { "Authorization": "Bearer twg_..." }
     }
   }

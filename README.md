@@ -221,4 +221,18 @@ Latest run: 37 / 37 and 46 / 46.
 | Claude Code | Reading the brief, choosing the stack, and writing the code, tests, eval script and these documents, with design decisions reviewed step by step |
 | Claude (API) | Genie's model at run time |
 
-_Add your own notes here before submitting: what you changed, what you reviewed, and what you learned from each part._
+## What I Built & Implemented
+  
+- I designed an AI powered Food Ordering Agent using TypeScript, Next.js, Claude (Anthropic API) and MCP.
+
+- This involved building a commerce API which allows for Restaurant discovery, menu browsing, cart management, ordering and order tracking.
+
+- I implemented an MCP Server that exposes typed tools for searching restaurants, menus, carts and orders.
+
+- The Conversational Agent understands NLQ’s, manages multi-turn conversations and makes tool calls.
+
+- I have also implemented guardrails for diet, allergies, budgets, auth and order confirmations.
+
+- I created some eval scenarios around good, bad, security, prompt injection and multi-turn.
+
+- Lastly I looked at voice integration via Speech-To-Text and Text-To-Speech for hands free ordering

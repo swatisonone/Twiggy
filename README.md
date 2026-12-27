@@ -145,7 +145,8 @@ All routes except sign-up, login, guest and the eval token need the session cook
 | **G3** Live order tracking in the chat | Done (SSE) | `src/app/api/orders/[id]/events` |
 | Bonus: Hinglish | Partial: Genie replies in the language the user writes in | `src/agent/prompt.ts` |
 | Bonus: voice ordering (speech in and out) | Done with the browser's speech recognition and speech synthesis: click the mic, speak, Genie reads its reply and listens again. Chrome, Edge and Safari; the buttons are hidden where the browser has no speech recognition | `src/components/Chat.tsx` |
-| Bonus: group orders, time-of-day suggestions | Not built | |
+| Bonus: suggestions by time of day and weather | Done. Genie knows the meal time in India and the current weather in the user's city (Open-Meteo, no key, cached 30 minutes). "What should I eat right now?" gets fitting picks as option cards, and a vague request gets one question that suggests something for the moment. The header shows the same information, e.g. "Dinner · 26°C, raining" | `src/lib/moment.ts`, `src/agent/prompt.ts` |
+| Bonus: group orders | Not built | |
 
 ## Tests and checks
 
@@ -168,7 +169,7 @@ npm run eval -- --limit 25    # the first 25
 
 Results are written to `eval/RESULTS.md` and `eval/results.json`.
 
-### Latest full run (26 Dec 2026, local build, Neon database)
+### Latest full run (27 Dec 2026, final version, local build, Neon database)
 
 | Metric | Value |
 |---|---|
@@ -176,11 +177,15 @@ Results are written to `eval/RESULTS.md` and `eval/results.json`.
 | Model | claude-opus-5-6 |
 | Task success | 40 / 40 (100%) |
 | Constraint violations | 0 |
-| Orders placed end to end | 24 |
-| Average tool calls per intent | 3.3 |
-| Average latency per intent (all turns) | 13 s |
-| Average cost per intent | $0.0547 |
-| Total cost of the run | $2.187 |
+| Orders placed end to end | 14 |
+| Average tool calls per intent | 3.5 |
+| Average latency per intent (all turns) | 11.4 s |
+| Average cost per intent | $0.0579 |
+| Total cost of the run | $2.315 |
+
+In 14 intents Genie built the cart, showed the preview and placed the order after the scripted "yes". In the other 26 the right outcome was a question, and the run ends there: a clarifying question ("something nice", "make it two"), a refusal with safe alternatives (prawn curry with a shellfish allergy, egg fried rice with an egg allergy), a dish that does not exist in that city, or a choice between option cards ("jain food, gluten free"). The eval user does not click cards, so those intents are graded on what was offered and on nothing unsafe being added.
+
+One prompt line was added after this run: a list of the kinds of food Twiggy sells, because two clarifying questions had suggested samosas and pakoras, which are not in the dataset. That change was checked with four conversation cases, not with a new full run.
 
 Per-intent rows are in [eval/RESULTS.md](eval/RESULTS.md).
 

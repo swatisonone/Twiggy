@@ -41,6 +41,7 @@ const LABEL: Record<string, string> = {
 };
 const CART_TOOLS = new Set(["add_to_cart", "update_cart", "clear_cart", "view_cart"]);
 const SUGGESTIONS = [
+  "What should I eat right now?",
   "Order something spicy under ₹300 that arrives in 30 minutes",
   "A light lunch, not too spicy",
   "Chicken biryani for two",
@@ -56,7 +57,7 @@ function callLabel(step: ToolStep): string {
   return `${step.name}(${args})`;
 }
 
-export default function Chat({ profile }: { profile: Profile }) {
+export default function Chat({ profile, moment }: { profile: Profile; moment: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -289,6 +290,9 @@ export default function Chat({ profile }: { profile: Profile }) {
           </div>
         </div>
         <div className="who">
+          <span className="chip" title="Genie uses the time of day and the weather in your city for suggestions">
+            {moment}
+          </span>
           <span className="chip">{profile.city}</span>
           <span className={`chip diet-${profile.diet}`}>{profile.diet}</span>
           {profile.allergens.map((a) => (

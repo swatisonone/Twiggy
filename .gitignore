@@ -13,3 +13,7 @@ tsconfig.tsbuildinfo
 next-env.d.ts
 eval/*.partial.json
 /image.png
+
+.vercel
+.env*
+/AGENTS.md

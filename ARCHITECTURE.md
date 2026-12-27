@@ -124,6 +124,13 @@ Genie remembers what a user has been ordering. `getPreferences` (`src/lib/commer
 - **Where it is used.** Genie gets it as a section of the system prompt, read once per message. Other assistants get the same data from the `get_preferences` MCP tool.
 - **It is a hint, not a rule.** The prompt tells Genie it never overrides the current request. The safety rules do not depend on it: a remembered dish still goes through `add_to_cart`, which checks diet, allergens and whether the restaurant is open.
 
+## Time of day and weather
+
+`src/lib/moment.ts` works out the meal time from the clock in India and fetches the current weather at the user's city centre from Open-Meteo (free, no API key). Both go into Genie's system prompt as two short lines.
+
+- The weather call has a 2.5 second limit and is cached per city for 30 minutes. If it fails, Genie simply has no weather and still knows the time of day.
+- It only shapes suggestions. No safety rule reads it, and the prompt says it never overrides what the user asks for.
+
 ## Option cards and voice
 
 - **Option cards.** When Genie offers dishes to choose between it calls `show_options` with dish ids only. The server looks up name, price and delivery time (`dishOptions`), so a card cannot show an invented price. This is the one Genie tool that is not an MCP tool, because it only draws UI.
